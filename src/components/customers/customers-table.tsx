@@ -70,8 +70,6 @@ export function CustomersTable({ canManage }: { canManage: boolean }) {
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
-          {canManage && <CustomerForm onCreated={refresh} />}
-
           <Select
             value={filters.status}
             onValueChange={(value) => updateFilter("status", value || "")}
@@ -99,6 +97,8 @@ export function CustomersTable({ canManage }: { canManage: boolean }) {
               <SelectItem value="name">Nombre</SelectItem>
             </SelectContent>
           </Select>
+
+          {canManage && <CustomerForm onCreated={refresh} />}
         </div>
       </div>
 

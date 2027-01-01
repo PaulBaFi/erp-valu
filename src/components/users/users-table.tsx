@@ -1,6 +1,10 @@
 "use client";
 
-import { Search, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { useTransition } from "react";
+import type { ReactNode } from "react";
+import { Search, ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
+import { toast } from "sonner";
+import { removeUserRole } from "@/app/(erp)/usuarios/actions";
 
 import { useServerTable } from "@/hooks/use-server-table";
 import { UserRowActions } from "@/components/users/user-row-actions";
@@ -54,7 +58,13 @@ const SORT_LABELS: Record<string, string> = {
   name: "Nombre",
 };
 
-export function UsersTable({ roles }: { roles: Role[] }) {
+export function UsersTable({
+  roles,
+  toolbarAction,
+}: {
+  roles: Role[];
+  toolbarAction?: ReactNode;
+}) {
   const {
     data,
     filters,
@@ -66,6 +76,24 @@ export function UsersTable({ roles }: { roles: Role[] }) {
     loading,
     refresh,
   } = useServerTable<UserRow>("/api/users");
+
+  const [removingRole, startRoleTransition] = useTransition();
+
+  function handleRemoveRole(userId: string, role: Role) {
+    if (!window.confirm(`¿Retirar el rol ${role.name}?`)) return;
+
+    startRoleTransition(async () => {
+      const result = await removeUserRole(userId, role.id);
+
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+
+      toast.success(result.message);
+      refresh();
+    });
+  }
 
   return (
     <section className="space-y-4">
@@ -81,7 +109,7 @@ export function UsersTable({ roles }: { roles: Role[] }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Select
             value={filters.status}
             onValueChange={(value) => updateFilter("status", value || "all")}
@@ -125,7 +153,7 @@ export function UsersTable({ roles }: { roles: Role[] }) {
             value={filters.sort}
             onValueChange={(value) => updateFilter("sort", value || "newest")}
           >
-            <SelectTrigger className="col-span-2 sm:col-span-1">
+            <SelectTrigger>
               <SelectValue placeholder="Ordenar">
                 {SORT_LABELS[filters.sort] ?? "Más recientes"}
               </SelectValue>
@@ -136,6 +164,8 @@ export function UsersTable({ roles }: { roles: Role[] }) {
               <SelectItem value="name">Nombre</SelectItem>
             </SelectContent>
           </Select>
+
+          {toolbarAction}
         </div>
       </div>
 
@@ -196,12 +226,26 @@ export function UsersTable({ roles }: { roles: Role[] }) {
                       </div>
                     </TableCell>
 
-                    <TableCell className="min-w-36">
+                    <TableCell className="min-w-40">
                       <div className="flex flex-wrap gap-1">
                         {user.roles.length ? (
                           user.roles.map((role) => (
-                            <Badge key={role.id} variant="secondary">
-                              {role.name}
+                            <Badge
+                              key={role.id}
+                              variant="secondary"
+                              className="gap-1 pr-1"
+                            >
+                              <span>{role.name}</span>
+                              <button
+                                type="button"
+                                disabled={removingRole || loading}
+                                onClick={() => handleRemoveRole(user.id, role)}
+                                title={`Retirar rol ${role.name}`}
+                                aria-label={`Retirar rol ${role.name}`}
+                                className="rounded-sm p-0.5 hover:bg-foreground/10 disabled:opacity-50"
+                              >
+                                <X className="size-3" />
+                              </button>
                             </Badge>
                           ))
                         ) : (

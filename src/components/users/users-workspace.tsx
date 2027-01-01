@@ -53,18 +53,10 @@ export function UsersWorkspace({
       </TabsList>
 
       <TabsContent value="users" className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-semibold">Directorio de usuarios</h2>
-            <p className="text-sm text-muted-foreground">
-              Busca, filtra y administra las cuentas registradas.
-            </p>
-          </div>
-
-          {canManage && <InviteUserForm roles={roles} />}
-        </div>
-
-        <UsersTable roles={roles} />
+        <UsersTable
+          roles={roles}
+          toolbarAction={canManage ? <InviteUserForm roles={roles} /> : null}
+        />
       </TabsContent>
 
       <TabsContent value="permissions">

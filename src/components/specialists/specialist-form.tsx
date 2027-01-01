@@ -56,7 +56,6 @@ type SpecialistValues = {
   engagementType: "EMPLOYEE" | "INDEPENDENT";
   startDate: string;
   endDate: string;
-  status: "ACTIVE" | "INACTIVE" | "ON_LEAVE";
   notes: string;
 };
 
@@ -70,7 +69,6 @@ const initialValues: SpecialistValues = {
   engagementType: "EMPLOYEE",
   startDate: "",
   endDate: "",
-  status: "ACTIVE",
   notes: "",
 };
 
@@ -88,12 +86,6 @@ function getInitialValues(specialist?: Specialist): SpecialistValues {
       specialist.engagement_type === "INDEPENDENT" ? "INDEPENDENT" : "EMPLOYEE",
     startDate: specialist.start_date ?? "",
     endDate: specialist.end_date ?? "",
-    status:
-      specialist.status === "ON_LEAVE"
-        ? "ON_LEAVE"
-        : specialist.status === "INACTIVE"
-          ? "INACTIVE"
-          : "ACTIVE",
     notes: specialist.notes ?? "",
   };
 }
@@ -175,6 +167,7 @@ export function SpecialistForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="specialist-first-name">Nombres *</Label>
+
               <Input
                 id="specialist-first-name"
                 value={values.firstName}
@@ -186,6 +179,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label htmlFor="specialist-last-name">Apellidos *</Label>
+
               <Input
                 id="specialist-last-name"
                 value={values.lastName}
@@ -197,6 +191,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label>Tipo de documento</Label>
+
               <Select
                 value={values.documentType || "none"}
                 onValueChange={(value) =>
@@ -221,6 +216,7 @@ export function SpecialistForm({
               <Label htmlFor="specialist-document-number">
                 Número de documento
               </Label>
+
               <Input
                 id="specialist-document-number"
                 value={values.documentNumber}
@@ -233,6 +229,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label htmlFor="specialist-email">Correo electrónico</Label>
+
               <Input
                 id="specialist-email"
                 type="email"
@@ -244,6 +241,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label htmlFor="specialist-phone">Teléfono</Label>
+
               <Input
                 id="specialist-phone"
                 type="tel"
@@ -255,6 +253,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label>Modalidad de vinculación *</Label>
+
               <Select
                 value={values.engagementType}
                 onValueChange={(value) =>
@@ -276,32 +275,8 @@ export function SpecialistForm({
             </div>
 
             <div className="space-y-2">
-              <Label>Estado *</Label>
-              <Select
-                value={values.status}
-                onValueChange={(value) =>
-                  update(
-                    "status",
-                    value === "ON_LEAVE" || value === "INACTIVE"
-                      ? value
-                      : "ACTIVE",
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="ACTIVE">Activo</SelectItem>
-                  <SelectItem value="INACTIVE">Inactivo</SelectItem>
-                  <SelectItem value="ON_LEAVE">En descanso</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
               <Label htmlFor="specialist-start-date">Fecha de inicio</Label>
+
               <Input
                 id="specialist-start-date"
                 type="date"
@@ -312,6 +287,7 @@ export function SpecialistForm({
 
             <div className="space-y-2">
               <Label htmlFor="specialist-end-date">Fecha de fin</Label>
+
               <Input
                 id="specialist-end-date"
                 type="date"
@@ -323,6 +299,7 @@ export function SpecialistForm({
 
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="specialist-notes">Observaciones</Label>
+
               <textarea
                 id="specialist-notes"
                 value={values.notes}

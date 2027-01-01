@@ -22,7 +22,6 @@ const specialistSchema = z
     engagementType: z.enum(["EMPLOYEE", "INDEPENDENT"]),
     startDate: z.union([z.string().date(), z.literal("")]).optional(),
     endDate: z.union([z.string().date(), z.literal("")]).optional(),
-    status: z.enum(["ACTIVE", "INACTIVE", "ON_LEAVE"]),
     notes: optionalText(2000),
   })
   .superRefine((values, ctx) => {
@@ -65,7 +64,6 @@ function getDatabaseValues(values: SpecialistInput) {
     engagement_type: values.engagementType,
     start_date: values.startDate || null,
     end_date: values.endDate || null,
-    status: values.status,
     notes: values.notes || null,
   };
 }
@@ -85,9 +83,10 @@ export async function createSpecialist(input: unknown) {
 
     const supabase = await createClient();
 
-    const { error } = await supabase
-      .from("specialists")
-      .insert(getDatabaseValues(parsed.data));
+    const { error } = await supabase.from("specialists").insert({
+      ...getDatabaseValues(parsed.data),
+      status: "ACTIVE",
+    });
 
     if (error) {
       if (error.code === "23505") {

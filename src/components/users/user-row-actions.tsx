@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, UserCheck, UserX, X, Loader2 } from "lucide-react";
+import { Pencil, UserCheck, UserX, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
   assignUserRole,
-  removeUserRole,
   setUserAccountStatus,
   updateUserProfile,
 } from "@/app/(erp)/usuarios/actions";
@@ -79,22 +78,6 @@ export function UserRowActions({
     });
   }
 
-  function remove(role: Role) {
-    if (!window.confirm(`¿Retirar el rol ${role.name}?`)) return;
-
-    startTransition(async () => {
-      const result = await removeUserRole(userId, role.id);
-
-      if (!result.success) {
-        toast.error(result.message);
-        return;
-      }
-
-      toast.success(result.message);
-      onChanged();
-    });
-  }
-
   function changeStatus() {
     const message = active
       ? "¿Desactivar esta cuenta? Se bloqueará su acceso al ERP."
@@ -136,37 +119,22 @@ export function UserRowActions({
 
   return (
     <>
-      <div className="flex min-w-52 flex-col gap-2">
-        <div className="flex flex-wrap gap-1">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={pending}
-            onClick={() => setEditing(true)}
-          >
-            <Pencil className="mr-2 size-3.5" />
-            Editar
-          </Button>
-
-          <Button
-            type="button"
-            size="sm"
-            variant={active ? "destructive" : "outline"}
-            disabled={pending}
-            onClick={changeStatus}
-          >
-            {pending ? (
-              <Loader2 className="mr-2 size-3.5 animate-spin" />
-            ) : active ? (
-              <UserX className="mr-2 size-3.5" />
-            ) : (
-              <UserCheck className="mr-2 size-3.5" />
-            )}
-
-            {active ? "Desactivar" : "Habilitar"}
-          </Button>
-        </div>
+      <div className="flex items-center gap-1.5">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 px-2.5 text-xs"
+          disabled={pending}
+          onClick={() => {
+            setName(fullName);
+            setUserPhone(phone);
+            setEditing(true);
+          }}
+        >
+          <Pencil className="mr-1.5 size-3.5" />
+          Editar
+        </Button>
 
         <Select
           value={null}
@@ -176,7 +144,7 @@ export function UserRowActions({
             assign(value);
           }}
         >
-          <SelectTrigger className="h-8 text-xs">
+          <SelectTrigger className="h-8 w-32 text-xs">
             <SelectValue placeholder="Asignar rol..." />
           </SelectTrigger>
 
@@ -189,23 +157,24 @@ export function UserRowActions({
           </SelectContent>
         </Select>
 
-        <div className="flex flex-wrap gap-1">
-          {assignedRoles.map((role) => (
-            <Button
-              key={role.id}
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-7 px-2 text-xs"
-              disabled={pending}
-              onClick={() => remove(role)}
-              title={`Retirar rol ${role.name}`}
-            >
-              {role.name}
-              <X className="ml-1 size-3" />
-            </Button>
-          ))}
-        </div>
+        <Button
+          type="button"
+          size="icon"
+          variant={active ? "destructive" : "outline"}
+          className="size-8 shrink-0"
+          disabled={pending}
+          onClick={changeStatus}
+          title={active ? "Desactivar cuenta" : "Habilitar cuenta"}
+          aria-label={active ? "Desactivar cuenta" : "Habilitar cuenta"}
+        >
+          {pending ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : active ? (
+            <UserX className="size-3.5" />
+          ) : (
+            <UserCheck className="size-3.5" />
+          )}
+        </Button>
       </div>
 
       <Dialog open={editing} onOpenChange={setEditing}>

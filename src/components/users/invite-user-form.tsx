@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { UserPlus, Loader2 } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { inviteUser } from "@/app/(erp)/usuarios/actions";
@@ -9,13 +9,16 @@ import { inviteUser } from "@/app/(erp)/usuarios/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
 import {
   Select,
   SelectContent,
@@ -31,10 +34,27 @@ type RoleOption = {
 };
 
 export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
+  const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [roleId, setRoleId] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  function resetForm() {
+    setFullName("");
+    setEmail("");
+    setRoleId("");
+  }
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (isPending) return;
+
+    setOpen(nextOpen);
+
+    if (!nextOpen) {
+      resetForm();
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,8 +65,8 @@ export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
     }
 
     const formData = new FormData();
-    formData.set("fullName", fullName);
-    formData.set("email", email);
+    formData.set("fullName", fullName.trim());
+    formData.set("email", email.trim());
     formData.set("roleId", roleId);
 
     startTransition(async () => {
@@ -58,60 +78,67 @@ export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
       }
 
       toast.success(result.message);
-      setFullName("");
-      setEmail("");
-      setRoleId("");
+      resetForm();
+      setOpen(false);
     });
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <UserPlus className="size-5" />
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger>
+        <Button type="button" disabled={roles.length === 0}>
+          <UserPlus className="mr-2 size-4" />
           Invitar usuario
-        </CardTitle>
+        </Button>
+      </DialogTrigger>
 
-        <CardDescription>
-          Envía una invitación y asigna uno de los roles existentes.
-        </CardDescription>
-      </CardHeader>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Invitar usuario</DialogTitle>
 
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+          <DialogDescription>
+            Envía una invitación y asigna el rol inicial de acceso al ERP.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Nombre completo</Label>
+            <Label htmlFor="user-invite-full-name">Nombre completo</Label>
+
             <Input
-              id="fullName"
+              id="user-invite-full-name"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               placeholder="Nombre y apellidos"
               maxLength={120}
+              autoComplete="name"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Correo electrónico</Label>
+            <Label htmlFor="user-invite-email">Correo electrónico</Label>
+
             <Input
-              id="email"
+              id="user-invite-email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="usuario@correo.com"
               maxLength={255}
+              autoComplete="email"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Rol</Label>
+            <Label>Rol inicial</Label>
 
             <Select
               value={roleId}
               onValueChange={(value) => setRoleId(value ?? "")}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Selecciona un rol" />
               </SelectTrigger>
 
@@ -125,21 +152,28 @@ export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
             </Select>
           </div>
 
-          <Button
-            type="submit"
-            disabled={isPending || roles.length === 0}
-            className="w-full sm:w-auto"
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 size-4 animate-spin" />
-            ) : (
-              <UserPlus className="mr-2 size-4" />
-            )}
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
+              disabled={isPending}
+            >
+              Cancelar
+            </Button>
 
-            {isPending ? "Enviando invitación..." : "Enviar invitación"}
-          </Button>
+            <Button type="submit" disabled={isPending || !roles.length}>
+              {isPending ? (
+                <Loader2 className="mr-2 size-4 animate-spin" />
+              ) : (
+                <UserPlus className="mr-2 size-4" />
+              )}
+
+              {isPending ? "Enviando invitación..." : "Enviar invitación"}
+            </Button>
+          </div>
         </form>
-      </CardContent>
-    </Card>
+      </DialogContent>
+    </Dialog>
   );
 }

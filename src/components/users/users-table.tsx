@@ -42,6 +42,18 @@ type UserRow = {
   roles: Role[];
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  all: "Todos los estados",
+  active: "Activos",
+  inactive: "Inactivos",
+};
+
+const SORT_LABELS: Record<string, string> = {
+  newest: "Más recientes",
+  oldest: "Más antiguos",
+  name: "Nombre",
+};
+
 export function UsersTable({ roles }: { roles: Role[] }) {
   const {
     data,
@@ -72,10 +84,12 @@ export function UsersTable({ roles }: { roles: Role[] }) {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Select
             value={filters.status}
-            onValueChange={(value) => updateFilter("status", value || "")}
+            onValueChange={(value) => updateFilter("status", value || "all")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Estado" />
+              <SelectValue placeholder="Estado">
+                {STATUS_LABELS[filters.status] ?? "Todos los estados"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los estados</SelectItem>
@@ -86,11 +100,17 @@ export function UsersTable({ roles }: { roles: Role[] }) {
 
           <Select
             value={filters.roleId}
-            onValueChange={(value) => updateFilter("roleId", value || "")}
+            onValueChange={(value) => updateFilter("roleId", value || "all")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Rol" />
+              <SelectValue placeholder="Rol">
+                {filters.roleId === "all"
+                  ? "Todos los roles"
+                  : (roles.find((role) => role.id === filters.roleId)?.name ??
+                    "Todos los roles")}
+              </SelectValue>
             </SelectTrigger>
+
             <SelectContent>
               <SelectItem value="all">Todos los roles</SelectItem>
               {roles.map((role) => (
@@ -103,10 +123,12 @@ export function UsersTable({ roles }: { roles: Role[] }) {
 
           <Select
             value={filters.sort}
-            onValueChange={(value) => updateFilter("sort", value || "")}
+            onValueChange={(value) => updateFilter("sort", value || "newest")}
           >
             <SelectTrigger className="col-span-2 sm:col-span-1">
-              <SelectValue placeholder="Ordenar" />
+              <SelectValue placeholder="Ordenar">
+                {SORT_LABELS[filters.sort] ?? "Más recientes"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="newest">Más recientes</SelectItem>

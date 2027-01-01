@@ -3,9 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { hasPermission } from "@/lib/auth/permissions";
 
-import { InviteUserForm } from "@/components/users/invite-user-form";
-import { UsersTable } from "@/components/users/users-table";
-import { RolePermissionsManager } from "@/components/users/role-permissions-manager";
+import { UsersWorkspace } from "@/components/users/users-workspace";
 
 export default async function UsersPage() {
   const allowed = await hasPermission("profiles.read");
@@ -36,12 +34,8 @@ export default async function UsersPage() {
     );
   }
 
-  const roles = rolesResult.data ?? [];
-  const permissions = permissionsResult.data ?? [];
-  const assignments = assignmentsResult.data ?? [];
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           Usuarios y permisos
@@ -52,34 +46,10 @@ export default async function UsersPage() {
         </p>
       </header>
 
-      {canManage && (
-        <section className="space-y-3">
-          <div>
-            <h2 className="font-semibold">Invitar usuario</h2>
-            <p className="text-sm text-muted-foreground">
-              Crea una cuenta mediante invitación por correo electrónico.
-            </p>
-          </div>
-
-          <InviteUserForm roles={roles} />
-        </section>
-      )}
-
-      <section className="space-y-3">
-        <div>
-          <h2 className="font-semibold">Directorio de usuarios</h2>
-          <p className="text-sm text-muted-foreground">
-            Busca, filtra, edita y administra las cuentas registradas.
-          </p>
-        </div>
-
-        <UsersTable roles={roles} />
-      </section>
-
-      <RolePermissionsManager
-        roles={roles}
-        permissions={permissions}
-        assignments={assignments}
+      <UsersWorkspace
+        roles={rolesResult.data ?? []}
+        permissions={permissionsResult.data ?? []}
+        assignments={assignmentsResult.data ?? []}
         canManage={canManage}
       />
     </div>

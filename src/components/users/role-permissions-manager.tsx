@@ -123,9 +123,9 @@ export function RolePermissionsManager({
             changeRole(value);
           }}
         >
-          <SelectTrigger className="w-full sm:w-56">
-            <SelectValue placeholder="Seleccionar rol" />
-          </SelectTrigger>
+          <SelectValue placeholder="Seleccionar rol">
+            {currentRole?.name}
+          </SelectValue>
 
           <SelectContent>
             {roles.map((role) => (

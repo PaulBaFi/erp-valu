@@ -5,19 +5,26 @@ import { Loader2, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
 
 import { setSpecialistStatus } from "@/app/(erp)/especialistas/actions";
+
 import {
   SpecialistForm,
   type Specialist,
 } from "@/components/specialists/specialist-form";
+
+import { SpecialistAssignmentsDialog } from "@/components/specialists/specialist-assignments-dialog";
 
 import { Button } from "@/components/ui/button";
 
 export function SpecialistRowActions({
   specialist,
   onChanged,
+  canManage,
+  canManageCatalog,
 }: {
   specialist: Specialist;
   onChanged: () => void;
+  canManage: boolean;
+  canManageCatalog: boolean;
 }) {
   const [pending, startTransition] = useTransition();
 
@@ -46,32 +53,46 @@ export function SpecialistRowActions({
 
   return (
     <div className="flex items-center gap-2">
-      <SpecialistForm
-        key={`${specialist.id}-${specialist.updated_at}`}
-        specialist={specialist}
-        onSaved={onChanged}
-      />
+      {canManage && (
+        <SpecialistForm
+          key={`${specialist.id}-${specialist.updated_at}`}
+          specialist={specialist}
+          onSaved={onChanged}
+        />
+      )}
 
-      <Button
-        type="button"
-        size="icon"
-        variant="outline"
-        aria-label={
-          nextStatus === "ACTIVE"
-            ? "Habilitar especialista"
-            : "Desactivar especialista"
-        }
-        disabled={pending}
-        onClick={changeStatus}
-      >
-        {pending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : nextStatus === "ACTIVE" ? (
-          <UserCheck className="size-4" />
-        ) : (
-          <UserX className="size-4" />
-        )}
-      </Button>
+      {(canManage || canManageCatalog) && (
+        <SpecialistAssignmentsDialog
+          specialistId={specialist.id}
+          specialistName={`${specialist.first_name} ${specialist.last_name}`}
+          canManageSpecialties={canManage}
+          canManageServices={canManageCatalog}
+          onSaved={onChanged}
+        />
+      )}
+
+      {canManage && (
+        <Button
+          type="button"
+          size="icon"
+          variant="outline"
+          aria-label={
+            nextStatus === "ACTIVE"
+              ? "Habilitar especialista"
+              : "Desactivar especialista"
+          }
+          disabled={pending}
+          onClick={changeStatus}
+        >
+          {pending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : nextStatus === "ACTIVE" ? (
+            <UserCheck className="size-4" />
+          ) : (
+            <UserX className="size-4" />
+          )}
+        </Button>
+      )}
     </div>
   );
 }

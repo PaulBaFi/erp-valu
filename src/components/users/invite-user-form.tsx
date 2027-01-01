@@ -40,6 +40,8 @@ export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
   const [roleId, setRoleId] = useState("");
   const [isPending, startTransition] = useTransition();
 
+  const selectedRole = roles.find((role) => role.id === roleId);
+
   function resetForm() {
     setFullName("");
     setEmail("");
@@ -139,7 +141,9 @@ export function InviteUserForm({ roles }: { roles: RoleOption[] }) {
               onValueChange={(value) => setRoleId(value ?? "")}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecciona un rol" />
+                <SelectValue placeholder="Selecciona un rol">
+                  {selectedRole?.name ?? "Selecciona un rol"}
+                </SelectValue>
               </SelectTrigger>
 
               <SelectContent>

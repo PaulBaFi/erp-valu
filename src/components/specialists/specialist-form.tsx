@@ -72,6 +72,22 @@ const initialValues: SpecialistValues = {
   notes: "",
 };
 
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  none: "Sin documento",
+  DNI: "DNI",
+  CE: "Carné de extranjería",
+  PASSPORT: "Pasaporte",
+  OTHER: "Otro",
+};
+
+const ENGAGEMENT_TYPE_LABELS: Record<
+  SpecialistValues["engagementType"],
+  string
+> = {
+  EMPLOYEE: "Empleado",
+  INDEPENDENT: "Independiente",
+};
+
 function getInitialValues(specialist?: Specialist): SpecialistValues {
   if (!specialist) return initialValues;
 
@@ -199,7 +215,10 @@ export function SpecialistForm({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar documento" />
+                  <SelectValue placeholder="Seleccionar documento">
+                    {DOCUMENT_TYPE_LABELS[values.documentType || "none"] ??
+                      "Sin documento"}
+                  </SelectValue>
                 </SelectTrigger>
 
                 <SelectContent>
@@ -264,7 +283,9 @@ export function SpecialistForm({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue>
+                    {ENGAGEMENT_TYPE_LABELS[values.engagementType]}
+                  </SelectValue>
                 </SelectTrigger>
 
                 <SelectContent>

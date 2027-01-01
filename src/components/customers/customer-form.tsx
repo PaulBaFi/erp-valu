@@ -46,6 +46,14 @@ const initialValues: CustomerFormValues = {
   notes: "",
 };
 
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  none: "Sin documento",
+  DNI: "DNI",
+  CE: "Carné de extranjería",
+  PASSPORT: "Pasaporte",
+  OTHER: "Otro",
+};
+
 export function CustomerForm({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState(initialValues);
@@ -123,7 +131,10 @@ export function CustomerForm({ onCreated }: { onCreated: () => void }) {
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar documento" />
+                  <SelectValue placeholder="Seleccionar documento">
+                    {DOCUMENT_TYPE_LABELS[values.documentType || "none"] ??
+                      "Sin documento"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Sin documento</SelectItem>

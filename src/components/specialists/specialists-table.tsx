@@ -3,10 +3,12 @@
 import { ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
 
 import { useServerTable } from "@/hooks/use-server-table";
+
 import {
   SpecialistForm,
   type Specialist,
 } from "@/components/specialists/specialist-form";
+
 import { SpecialistRowActions } from "@/components/specialists/specialist-row-actions";
 
 import { Input } from "@/components/ui/input";
@@ -30,6 +32,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+const FILTER_STATUS_LABELS: Record<string, string> = {
+  all: "Todos los estados",
+  active: "Activos",
+  inactive: "Inactivos",
+  on_leave: "En descanso",
+};
+
+const SORT_LABELS: Record<string, string> = {
+  newest: "Más recientes",
+  oldest: "Más antiguos",
+  name: "Nombre",
+};
+
 const statusLabels: Record<string, string> = {
   ACTIVE: "Activo",
   INACTIVE: "Inactivo",
@@ -49,7 +64,13 @@ function formatDate(value: string | null) {
   }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
 }
 
-export function SpecialistsTable({ canManage }: { canManage: boolean }) {
+export function SpecialistsTable({
+  canManage,
+  canManageCatalog,
+}: {
+  canManage: boolean;
+  canManageCatalog: boolean;
+}) {
   const {
     data,
     filters,
@@ -61,6 +82,8 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
     loading,
     refresh,
   } = useServerTable<Specialist>("/api/specialists");
+
+  const canManageAssignments = canManage || canManageCatalog;
 
   return (
     <section className="space-y-4">
@@ -82,7 +105,9 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
             onValueChange={(value) => updateFilter("status", value || "all")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Estado" />
+              <SelectValue placeholder="Estado">
+                {FILTER_STATUS_LABELS[filters.status] ?? "Todos los estados"}
+              </SelectValue>
             </SelectTrigger>
 
             <SelectContent>
@@ -98,7 +123,9 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
             onValueChange={(value) => updateFilter("sort", value || "newest")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Ordenar" />
+              <SelectValue placeholder="Ordenar">
+                {SORT_LABELS[filters.sort] ?? "Más recientes"}
+              </SelectValue>
             </SelectTrigger>
 
             <SelectContent>
@@ -133,7 +160,7 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
                 <TableHead>Vinculación</TableHead>
                 <TableHead>Inicio</TableHead>
                 <TableHead>Estado</TableHead>
-                {canManage && <TableHead>Acciones</TableHead>}
+                {canManageAssignments && <TableHead>Acciones</TableHead>}
               </TableRow>
             </TableHeader>
 
@@ -141,7 +168,7 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
               {loading && data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={canManage ? 7 : 6}
+                    colSpan={canManageAssignments ? 7 : 6}
                     className="h-32 text-center"
                   >
                     <Loader2 className="mx-auto size-5 animate-spin" />
@@ -153,7 +180,7 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
               ) : data.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={canManage ? 7 : 6}
+                    colSpan={canManageAssignments ? 7 : 6}
                     className="h-32 text-center text-muted-foreground"
                   >
                     No se encontraron especialistas.
@@ -209,11 +236,13 @@ export function SpecialistsTable({ canManage }: { canManage: boolean }) {
                       </Badge>
                     </TableCell>
 
-                    {canManage && (
+                    {canManageAssignments && (
                       <TableCell>
                         <SpecialistRowActions
                           specialist={specialist}
                           onChanged={refresh}
+                          canManage={canManage}
+                          canManageCatalog={canManageCatalog}
                         />
                       </TableCell>
                     )}

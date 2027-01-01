@@ -95,6 +95,15 @@ export function UsersTable({
     });
   }
 
+  const selectedRoleName =
+    filters.roleId === "all"
+      ? "Todos los roles"
+      : (roles.find((role) => role.id === filters.roleId)?.name ??
+        "Todos los roles");
+
+  const selectedStatusLabel = STATUS_LABELS[filters.status] ?? "Todos los estados";
+  const selectedSortLabel = SORT_LABELS[filters.sort] ?? "Más recientes";
+
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -114,9 +123,9 @@ export function UsersTable({
             value={filters.status}
             onValueChange={(value) => updateFilter("status", value || "all")}
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Estado">
-                {STATUS_LABELS[filters.status] ?? "Todos los estados"}
+                <span className="truncate">{selectedStatusLabel}</span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -130,12 +139,9 @@ export function UsersTable({
             value={filters.roleId}
             onValueChange={(value) => updateFilter("roleId", value || "all")}
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Rol">
-                {filters.roleId === "all"
-                  ? "Todos los roles"
-                  : (roles.find((role) => role.id === filters.roleId)?.name ??
-                    "Todos los roles")}
+                <span className="truncate">{selectedRoleName}</span>
               </SelectValue>
             </SelectTrigger>
 
@@ -153,9 +159,9 @@ export function UsersTable({
             value={filters.sort}
             onValueChange={(value) => updateFilter("sort", value || "newest")}
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue placeholder="Ordenar">
-                {SORT_LABELS[filters.sort] ?? "Más recientes"}
+                <span className="truncate">{selectedSortLabel}</span>
               </SelectValue>
             </SelectTrigger>
             <SelectContent>

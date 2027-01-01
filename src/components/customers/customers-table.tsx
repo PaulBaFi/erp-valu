@@ -42,6 +42,18 @@ type Customer = {
   updated_at: string;
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  all: "Todos",
+  active: "Activos",
+  inactive: "Inactivos",
+};
+
+const SORT_LABELS: Record<string, string> = {
+  newest: "Más recientes",
+  oldest: "Más antiguos",
+  name: "Nombre",
+};
+
 export function CustomersTable({ canManage }: { canManage: boolean }) {
   const {
     data,
@@ -72,10 +84,12 @@ export function CustomersTable({ canManage }: { canManage: boolean }) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Select
             value={filters.status}
-            onValueChange={(value) => updateFilter("status", value || "")}
+            onValueChange={(value) => updateFilter("status", value || "all")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Estado" />
+              <SelectValue placeholder="Estado">
+                {STATUS_LABELS[filters.status] ?? "Todos"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
@@ -86,10 +100,12 @@ export function CustomersTable({ canManage }: { canManage: boolean }) {
 
           <Select
             value={filters.sort}
-            onValueChange={(value) => updateFilter("sort", value || "")}
+            onValueChange={(value) => updateFilter("sort", value || "newest")}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Ordenar" />
+              <SelectValue placeholder="Ordenar">
+                {SORT_LABELS[filters.sort] ?? "Más recientes"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="newest">Más recientes</SelectItem>

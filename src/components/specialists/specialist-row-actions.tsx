@@ -12,6 +12,7 @@ import {
 } from "@/components/specialists/specialist-form";
 
 import { SpecialistAssignmentsDialog } from "@/components/specialists/specialist-assignments-dialog";
+import { SpecialistScheduleDialog } from "@/components/specialists/specialist-schedule-dialog";
 
 import { Button } from "@/components/ui/button";
 
@@ -54,11 +55,18 @@ export function SpecialistRowActions({
   return (
     <div className="flex items-center gap-2">
       {canManage && (
-        <SpecialistForm
-          key={`${specialist.id}-${specialist.updated_at}`}
-          specialist={specialist}
-          onSaved={onChanged}
-        />
+        <>
+          <SpecialistForm
+            key={`${specialist.id}-${specialist.updated_at}`}
+            specialist={specialist}
+            onSaved={onChanged}
+          />
+
+          <SpecialistScheduleDialog
+            specialistId={specialist.id}
+            specialistName={`${specialist.first_name} ${specialist.last_name}`}
+          />
+        </>
       )}
 
       {(canManage || canManageCatalog) && (

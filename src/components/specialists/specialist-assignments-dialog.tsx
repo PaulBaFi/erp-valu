@@ -294,7 +294,7 @@ export function SpecialistAssignmentsDialog({
                   No hay servicios que requieran especialista disponibles.
                 </p>
               ) : (
-                <div className="max-h-80 space-y-2 overflow-y-auto">
+                <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin">
                   {services.map((service) => (
                     <label
                       key={service.id}

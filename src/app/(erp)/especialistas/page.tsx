@@ -4,6 +4,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 
 import { SpecialistsTable } from "@/components/specialists/specialists-table";
 import { SpecialtiesTable } from "@/components/specialists/specialties-table";
+import { SpecialistSchedulesManager } from "@/components/specialists/specialist-schedules-manager";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -27,15 +28,18 @@ export default async function SpecialistsPage() {
         </h1>
 
         <p className="text-sm text-muted-foreground">
-          Administra el equipo profesional, sus especialidades y los servicios
-          que puede realizar.
+          Administra el equipo profesional, sus especialidades, servicios y
+          disponibilidad.
         </p>
       </header>
 
       <Tabs defaultValue="team" className="space-y-5">
         <TabsList>
           <TabsTrigger value="team">Equipo</TabsTrigger>
+
           <TabsTrigger value="specialties">Especialidades</TabsTrigger>
+
+          {canManage && <TabsTrigger value="schedules">Horarios</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="team">
@@ -48,6 +52,12 @@ export default async function SpecialistsPage() {
         <TabsContent value="specialties">
           <SpecialtiesTable canManage={canManage} />
         </TabsContent>
+
+        {canManage && (
+          <TabsContent value="schedules">
+            <SpecialistSchedulesManager />
+          </TabsContent>
+        )}
       </Tabs>
     </main>
   );
